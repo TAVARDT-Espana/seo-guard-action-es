@@ -1,30 +1,41 @@
 # TAVARDT España SEO Guard Action: Prevención de Regresiones SEO en CI/CD
 
-[![TAVARDT](https://img.shields.io/badge/TAVARDT-Diagn%C3%B3stico%20T%C3%A9cnico-5b3cf5.svg)](https://tools.tavardt.com/es/meta-tags/)
+[![Technical Audit](https://img.shields.io/badge/TAVARDT-Diagn%C3%B3stico%20T%C3%A9cnico-5b3cf5.svg)](https://tools.tavardt.com/es/analizador-meta-tags-seo/)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933.svg)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ***
 
-Auditor estático de HTML y sistema automatizado de prevención de regresiones SEO en pipelines CI/CD desarrollado por **TAVARDT España**, diseñado para proteger despliegues en producción (Next.js SSG, Astro, Hugo, Gatsby, Nuxt, Vite) frente a pérdidas silenciosas de tráfico orgánico.
+Auditor estático de HTML listo para producción y guardián automatizado de SEO en pipelines CI/CD desarrollado por **TAVARDT España**, diseñado para proteger despliegues web (Next.js SSG, Astro, Hugo, Gatsby, Nuxt, Vite) frente a pérdidas silenciosas de tráfico orgánico.
 
-En flujos de despliegue continuo, etiquetas `noindex` de entorno de pruebas, canonicals rotos o meta descripciones omitidas llegan con frecuencia a producción sin previo aviso. SEO Guard inspecciona cada archivo HTML exportado antes del lanzamiento y detiene el build ante regresiones críticas.
+Para evitar desindexaciones críticas en buscadores, integra esta Action directamente en tu workflow antes de publicar los artefactos. La verificación automática bloquea fugas de `noindex` de pruebas, canonicals rotos y metadatos omitidos.
 
 ***
 
-## Capacidades Principales y Controles de Auditoría
+## Capacidades Principales y Arquitectura Defensiva
 
 * **Defensa frente a Noindex Accidental**: Detiene el despliegue de inmediato si `<meta name="robots" content="noindex">` se filtra al HTML de producción.
-* **Integridad de la Etiqueta Canonical**: Comprueba la presencia y validez del atributo `href` en `<link rel="canonical">`.
-* **Control de Title y Meta Description**: Valida los rangos recomendados (10 a 70 caracteres en `<title>`, 40 a 165 en descripciones) y bloquea etiquetas vacías.
-* **Validación OpenGraph y Redes Sociales**: Audita `og:title` y `og:image` para asegurar vistas previas correctas en LinkedIn, WhatsApp y X.
-* **Accesibilidad de Imágenes y Datos Estructurados**: Señala etiquetas `<img>` sin atributo `alt` y valida la sintaxis JSON de bloques Schema.org (`application/ld+json`).
+* **Integridad de la Etiqueta Canonical**: Comprueba la presencia y el atributo `href` válido de `<link rel="canonical">` en todas las páginas exportadas.
+* **Control de Title y Meta Description**: Valida los rangos recomendados (10 a 70 caracteres en `<title>`, 40 a 165 en descripciones) y rechaza etiquetas vacías.
+* **Validación OpenGraph y Redes Sociales**: Audita `og:title` y `og:image` para garantizar vistas previas correctas en LinkedIn, WhatsApp y X.
+* **Accesibilidad de Imágenes y Schema.org**: Señala elementos `<img>` sin atributo `alt` y valida la sintaxis JSON de datos estructurados (`application/ld+json`).
 
 ***
 
-## Guía de Implementación y Uso en CI/CD
+## Vectores de Riesgo e Impacto Operacional
 
-### 1. Workflow en GitHub Actions (`.github/workflows/deploy.yml`)
+Publicar builds estáticos sin controles automatizados de SEO expone a las organizaciones a caídas repentinas de posicionamiento y vistas previas rotas. SEO Guard neutraliza cuatro riesgos críticos:
+
+* **Fuga de Noindex desde Pruebas**: Directivas de staging publicadas en producción eliminan el sitio completo de Google y Bing de forma silenciosa.
+* **Canonical Ausente o Roto**: Indexación duplicada y dilución de autoridad orgánica entre rutas con y sin barra final.
+* **Pérdida de Metadatos en Refactorizaciones**: Cambios de plantillas que eliminan `<title>` o `<meta name="description">`, reduciendo el CTR orgánico.
+* **Datos Estructurados JSON-LD Inválidos**: Errores de sintaxis en bloques Schema.org que invalidan resultados enriquecidos en buscadores.
+
+***
+
+## Guía de Implementación e Integración
+
+Añade el paso de verificación en `.github/workflows/deploy.yml` justo después de tu comando de compilación estática:
 
 ```yaml
 name: Production Build & SEO Audit
@@ -47,7 +58,7 @@ jobs:
           fail-on-error: 'true'
 ```
 
-### 2. Ejecución Local por CLI
+### Ejecución Local por CLI
 
 ```bash
 node guard.js ./out
@@ -56,4 +67,42 @@ node --test test.js
 
 ***
 
-[Mantenido por Ingeniería de TAVARDT España.](https://ag.tavardt.com/es/)
+## Preguntas Técnicas Frecuentes
+
+### ¿Por qué SEO Guard trata meta robots noindex como un fallo crítico de build?
+
+Una sola directiva noindex de entorno de pruebas filtrada a producción puede retirar páginas clave o todo el dominio de Google en pocos días.
+
+### ¿Funciona esta Action con Next.js static export, Astro y Hugo?
+
+Sí. SEO Guard inspecciona cualquier directorio HTML exportado (como ./out, ./dist o ./build) sin plugins específicos ni llamadas externas.
+
+### ¿Cómo gestiona las páginas 404 y redirecciones durante la auditoría?
+
+Las páginas 404 estándar, plantillas _not-found, archivos de verificación y stubs meta-refresh se excluyen automáticamente para evitar falsos positivos.
+
+### ¿Puedo ejecutar SEO Guard sin detener el pipeline por advertencias?
+
+Sí. Los fallos críticos (title ausente, noindex accidental, JSON-LD inválido) detienen el build cuando fail-on-error es true, mientras que los avisos de longitud quedan registrados.
+
+### ¿Cómo comprobar los metadatos en URLs reales tras el despliegue?
+
+Combina esta barrera CI/CD con el Analizador de Meta Tags SEO online de TAVARDT España para auditar respuestas HTTP en vivo.
+
+***
+
+## Enlaces Útiles
+
+* **Portal Corporativo:** https://ag.tavardt.com/es/
+* **Analizador de Meta Tags SEO:** https://tools.tavardt.com/es/analizador-meta-tags-seo/
+* **Suite de Diagnósticos:** https://tools.tavardt.com/es/
+* **Contacto Técnico:** https://ag.tavardt.com/es/contacto/
+
+***
+
+### Licencia
+Publicado bajo la Licencia MIT. Consulta [LICENSE](LICENSE) para más detalles.
+
+***
+
+© 2026 TAVARDT España. Todos los derechos reservados.
