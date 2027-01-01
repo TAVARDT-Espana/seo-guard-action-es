@@ -111,4 +111,4 @@ Publicado bajo la Licencia MIT. Consulta [LICENSE](LICENSE) para más detalles.
 
 ***
 
-© 2026 TAVARDT. Todos los derechos reservados.
+© 2027 TAVARDT. Todos los derechos reservados.
